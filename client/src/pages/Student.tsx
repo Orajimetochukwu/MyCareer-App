@@ -20,6 +20,7 @@ import {
   ChevronDown,
   ChevronUp,
   MessageSquare,
+  Info,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -37,6 +38,7 @@ export default function Student() {
   const [searchTerm, setSearchTerm] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isCreating, setIsCreating] = useState(false);
+  const [newResumeTitle, setNewResumeTitle] = useState("");
   const [expandedResume, setExpandedResume] = useState<string | null>(null);
   const [feedbackList, setFeedbackList] = useState<Record<string, any[]>>({});
   const [stats, setStats] = useState({ total: 0, draft: 0, submitted: 0, changesRequired: 0, approved: 0 });
@@ -63,7 +65,9 @@ export default function Student() {
   const handleCreateDraft = async () => {
     try {
       setIsCreating(true);
-      const newResume = await createDraftResume();
+      const title = newResumeTitle.trim() || "Untitled Resume";
+      const newResume = await createDraftResume(title);
+      setNewResumeTitle("");
       toast.success("Draft resume created! Upload your file below.");
       setExpandedResume(newResume.resumeId);
       await loadResumes();
@@ -106,6 +110,7 @@ export default function Student() {
 
   const filteredResumes = resumes.filter(
     (r) =>
+      r.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       r.resumeId.toLowerCase().includes(searchTerm.toLowerCase()) ||
       r.status.toLowerCase().includes(searchTerm.toLowerCase())
   );
@@ -124,6 +129,17 @@ export default function Student() {
       headerSubtitle="Manage your resume submissions"
     >
       <div className="space-y-6">
+        {/* Workflow Banner */}
+        <div className="flex items-start gap-3 p-4 rounded-lg bg-primary/5 border border-primary/20 text-sm">
+          <Info className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+          <div>
+            <span className="font-medium text-foreground">How it works: </span>
+            <span className="text-muted-foreground">
+              Create a draft → Upload your resume file → Submit for review → Receive feedback from AUN Career Center staff → Get approved.
+            </span>
+          </div>
+        </div>
+
         {/* Actions Bar */}
         <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
           <div className="relative flex-1 max-w-sm">
@@ -140,19 +156,28 @@ export default function Student() {
               <RefreshCcw className={`w-4 h-4 mr-2 ${isLoading ? "animate-spin" : ""}`} />
               Refresh
             </Button>
-            <Button onClick={handleCreateDraft} disabled={isCreating} className="gradient-primary">
-              {isCreating ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" />
-                  Creating...
-                </>
-              ) : (
-                <>
-                  <Plus className="w-4 h-4 mr-2" />
-                  New Draft
-                </>
-              )}
-            </Button>
+            <div className="flex gap-2">
+              <Input
+                placeholder="Resume title..."
+                value={newResumeTitle}
+                onChange={(e) => setNewResumeTitle(e.target.value)}
+                className="w-48"
+                onKeyDown={(e) => e.key === "Enter" && handleCreateDraft()}
+              />
+              <Button onClick={handleCreateDraft} disabled={isCreating} className="text-white hover:opacity-90" style={{ background: "linear-gradient(135deg, #1B2A6B, #006B3C)" }}>
+                {isCreating ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" />
+                    Creating...
+                  </>
+                ) : (
+                  <>
+                    <Plus className="w-4 h-4 mr-2" />
+                    New Draft
+                  </>
+                )}
+              </Button>
+            </div>
           </div>
         </div>
 
@@ -190,7 +215,7 @@ export default function Student() {
               <p className="text-muted-foreground mb-4">
                 Create your first resume draft to get started
               </p>
-              <Button onClick={handleCreateDraft} className="gradient-primary">
+              <Button onClick={handleCreateDraft} className="text-white hover:opacity-90" style={{ background: "linear-gradient(135deg, #1B2A6B, #006B3C)" }}>
                 <Plus className="w-4 h-4 mr-2" />
                 Create Draft
               </Button>
@@ -208,7 +233,7 @@ export default function Student() {
                         <FileText className="w-5 h-5 text-primary" />
                       </div>
                       <div>
-                        <p className="font-medium text-sm">{resume.resumeId}</p>
+                        <p className="font-medium text-sm">{resume.title || "Untitled Resume"}</p>
                         <p className="text-xs text-muted-foreground">
                           Updated: {new Date(resume.updatedAt).toLocaleDateString()}
                         </p>
@@ -237,7 +262,7 @@ export default function Student() {
                       <Button
                         size="sm"
                         onClick={() => handleSubmit(resume.resumeId)}
-                        className="gradient-primary"
+                        className="text-white hover:opacity-90" style={{ background: "linear-gradient(135deg, #1B2A6B, #006B3C)" }}
                       >
                         <Send className="w-3.5 h-3.5 mr-1.5" />
                         Submit for Review

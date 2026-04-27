@@ -27,8 +27,8 @@ export async function requireAuth(
     res: Response,
     next: NextFunction
 ): Promise<void> {
-    // Demo mode — skip auth if Supabase isn't configured
-    if (!isSupabaseConfigured()) {
+    // Demo mode — skip auth if Supabase isn't configured AND not in production
+    if (!isSupabaseConfigured() && process.env.NODE_ENV !== "production") {
         // Try to resolve user from demo token
         const authHeader = req.headers.authorization;
         if (authHeader && authHeader.startsWith("Bearer ")) {
@@ -45,7 +45,7 @@ export async function requireAuth(
             }
         }
 
-        // Fallback: use x-demo-role header
+        // Fallback: use x-demo-role header (dev only)
         const demoRole = (req.headers["x-demo-role"] as string) || "student";
         const demoUserId = (req.headers["x-demo-user-id"] as string) || "demo-user";
         req.user = {

@@ -6,6 +6,7 @@
 export interface InMemoryResume {
     resumeId: string;
     studentId: string;
+    title: string;
     status: "draft" | "submitted" | "changes_required" | "approved";
     assignedStaffId?: string;
     currentVersionId?: string;
@@ -77,9 +78,12 @@ export function mapResumeFromDb(row: any) {
     return {
         resumeId: row.resume_id,
         studentId: row.student_id,
+        title: row.title || "Untitled Resume",
         status: row.status,
         assignedStaffId: row.assigned_staff_id,
         currentVersionId: row.current_version_id,
+        studentName: row.student_name || row.studentName,
+        staffName: row.staff_name || row.staffName,
         createdAt: row.created_at,
         updatedAt: row.updated_at,
     };
@@ -103,6 +107,7 @@ export function seedDemoData() {
         {
             resumeId: "res-001-abc",
             studentId: "demo-student-1",
+            title: "Software Engineer Resume",
             status: "approved",
             assignedStaffId: "staff_1",
             createdAt: "2024-01-15T00:00:00Z",
@@ -111,6 +116,7 @@ export function seedDemoData() {
         {
             resumeId: "res-002-def",
             studentId: "demo-student-2",
+            title: "Data Analyst Resume",
             status: "submitted",
             assignedStaffId: "staff_2",
             createdAt: "2024-01-18T00:00:00Z",
@@ -119,6 +125,7 @@ export function seedDemoData() {
         {
             resumeId: "res-003-ghi",
             studentId: "demo-student-1",
+            title: "Product Manager Resume",
             status: "changes_required",
             assignedStaffId: "staff_1",
             createdAt: "2024-01-19T00:00:00Z",
@@ -127,6 +134,7 @@ export function seedDemoData() {
         {
             resumeId: "res-004-jkl",
             studentId: "demo-student-3",
+            title: "Marketing Intern Resume",
             status: "draft",
             createdAt: "2024-01-22T00:00:00Z",
             updatedAt: "2024-01-22T00:00:00Z",
@@ -134,6 +142,7 @@ export function seedDemoData() {
         {
             resumeId: "res-005-mno",
             studentId: "demo-student-2",
+            title: "UX Designer Resume",
             status: "submitted",
             assignedStaffId: "staff_3",
             createdAt: "2024-01-23T00:00:00Z",
@@ -142,6 +151,7 @@ export function seedDemoData() {
         {
             resumeId: "res-006-pqr",
             studentId: "demo-student-3",
+            title: "Business Analyst Resume",
             status: "approved",
             assignedStaffId: "staff_2",
             createdAt: "2024-01-10T00:00:00Z",

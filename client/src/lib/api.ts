@@ -53,10 +53,10 @@ export async function getResumesByStaff(staffId?: string): Promise<Resume[]> {
   return fetchApi<Resume[]>("/resumes");
 }
 
-export async function createDraftResume(studentId?: string): Promise<Resume> {
+export async function createDraftResume(title?: string): Promise<Resume> {
   return fetchApi<Resume>("/resumes", {
     method: "POST",
-    body: JSON.stringify({ studentId }),
+    body: JSON.stringify({ title: title || "Untitled Resume" }),
   });
 }
 

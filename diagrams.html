@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyCareer Diagrams</title>
+    <!-- Tailwind for quick styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 p-8">
+    
+    <div class="max-w-5xl mx-auto space-y-12">
+        <div class="text-center">
+            <h1 class="text-4xl font-bold mb-4">MyCareer System Diagrams</h1>
+            <p class="text-gray-600">ER Diagram, Use Case Diagram, and Sequence Diagram</p>
+        </div>
+
+        <!-- ER Diagram Section -->
+        <section class="bg-white rounded-lg shadow p-8">
+            <h2 class="text-2xl font-semibold mb-6 border-b pb-2">1. Entity-Relationship (ER) Diagram</h2>
+            <div class="mermaid flex justify-center">
+erDiagram
+  users {
+    UUID id PK
+    TEXT email
+    TEXT full_name
+    enum role "student, staff, admin"
+  }
+  resumes {
+    UUID resume_id PK
+    UUID student_id FK
+    UUID assigned_staff_id FK
+    TEXT title
+    enum status "draft, submitted, changes_required, approved"
+    UUID current_version_id FK
+  }
+  resume_versions {
+    UUID version_id PK
+    UUID resume_id FK
+    TEXT file_path
+    INT version_number
+  }
+  feedback {
+    UUID feedback_id PK
+    UUID resume_id FK
+    UUID staff_id FK
+    TEXT content
+  }
+  annotations {
+    UUID id PK
+    UUID resume_id FK
+    UUID staff_id FK
+    TEXT content
+  }
+  notifications {
+    UUID id PK
+    UUID user_id FK
+    TEXT type
+    TEXT message
+  }
+  resume_templates {
+    UUID id PK
+    TEXT name
+    UUID uploaded_by FK
+  }
+
+  users ||--o{ resumes : "creates (as student)"
+  users ||--o{ resumes : "evaluates (as staff)"
+  resumes ||--o{ resume_versions : "has"
+  resume_versions ||--o| resumes : "set as current_version"
+  users ||--o{ feedback : "provides (as staff)"
+  resumes ||--o{ feedback : "receives"
+  users ||--o{ annotations : "makes (as staff)"
+  resumes ||--o{ annotations : "contains"
+  users ||--o{ notifications : "receives"
+  users ||--o{ resume_templates : "uploads (as admin)"
+            </div>
+        </section>
+
+        <!-- Use Case Diagram Section -->
+        <section class="bg-white rounded-lg shadow p-8">
+            <h2 class="text-2xl font-semibold mb-6 border-b pb-2">2. Use Case Diagram</h2>
+            <div class="mermaid flex justify-center">
+flowchart LR
+    %% Actors
+    ActorStudent([Student])
+    ActorStaff([Staff])
+    ActorAdmin([Admin])
+
+    %% User Actions
+    subgraph MyCareer App
+        UC_Upload(Upload & Update Resume)
+        UC_ViewStatus(View Resume Status & Feedback)
+        UC_ReviewAsgn(Review Assigned Resumes)
+        UC_GiveFb(Provide Feedback & Annotations)
+        UC_ManageUsers(Manage Users & Roles)
+        UC_ManageTpl(Manage Resume Templates)
+    end
+
+    ActorStudent --> UC_Upload
+    ActorStudent --> UC_ViewStatus
+
+    ActorStaff --> UC_ReviewAsgn
+    ActorStaff --> UC_GiveFb
+
+    ActorAdmin -.-> |Can also| UC_ReviewAsgn
+    ActorAdmin -.-> |Can also| UC_GiveFb
+    ActorAdmin --> UC_ManageUsers
+    ActorAdmin --> UC_ManageTpl
+            </div>
+        </section>
+
+        <!-- Sequence Diagram Section -->
+        <section class="bg-white rounded-lg shadow p-8">
+            <h2 class="text-2xl font-semibold mb-6 border-b pb-2">3. Sequence Diagram (Resume Upload Flow)</h2>
+            <div class="mermaid flex justify-center">
+sequenceDiagram
+    autonumber
+    actor Student
+    participant WebApp as Web Frontend
+    participant Server as Backend / DB
+    participant Storage as File Storage
+
+    Student->>WebApp: 1. Selects file & clicks Upload
+    activate WebApp
+    
+    WebApp->>Server: 2. POST /api/resumes/upload
+    activate Server
+    
+    Server->>Storage: 3. Upload file to 'resume-files' bucket
+    activate Storage
+    Storage-->>Server: 4. Return file path / URL
+    deactivate Storage
+    
+    Server->>Server: 5. Create Resume Version Record
+    
+    Server->>Server: 6. Update Resume current_version_id
+    
+    Server->>Server: 7. Insert Notification for Assigned Staff
+    
+    Server-->>WebApp: 8. Return Success & Version Info
+    deactivate Server
+    
+    WebApp-->>Student: 9. Show Success Message & Updated Status
+    deactivate WebApp
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Mermaid lib -->
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ 
+            startOnLoad: true, 
+            theme: 'default',
+            securityLevel: 'loose'
+        });
+    </script>
+</body>
+</html>

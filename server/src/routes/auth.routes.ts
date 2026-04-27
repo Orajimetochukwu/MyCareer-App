@@ -36,6 +36,13 @@ router.post("/signup", async (req: Request, res: Response) => {
         return;
     }
 
+    // Validate email domain (production only)
+    const allowedDomain = "@aun.edu.ng";
+    if (process.env.NODE_ENV === "production" && !email.toLowerCase().endsWith(allowedDomain)) {
+        res.status(400).json({ error: `Only ${allowedDomain} email addresses are allowed` });
+        return;
+    }
+
     // Demo mode
     if (!isSupabaseConfigured()) {
         const userId = `demo-${Date.now()}`;
@@ -285,6 +292,145 @@ router.get("/me", async (req: Request, res: Response) => {
     } catch (error) {
         console.error("Get me error:", error);
         res.status(500).json({ error: "Failed to get user profile" });
+    }
+});
+
+/**
+ * PATCH /api/auth/profile
+ * Update current user's name or password
+ */
+router.patch("/profile", async (req: Request, res: Response) => {
+    const { fullName, password } = req.body;
+    const authHeader = req.headers.authorization;
+
+    if (!fullName && !password) {
+        res.status(400).json({ error: "Nothing to update" });
+        return;
+    }
+
+    if (!isSupabaseConfigured()) {
+        res.json({ message: "Profile updated (demo mode)" });
+        return;
+    }
+
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+        res.status(401).json({ error: "Not authenticated" });
+        return;
+    }
+
+    const token = authHeader.split(" ")[1];
+
+    try {
+        const { data: { user: authUser }, error: authError } = await supabase.auth.getUser(token);
+        if (authError || !authUser) {
+            res.status(401).json({ error: "Invalid or expired token" });
+            return;
+        }
+
+        // Update name in users table
+        if (fullName) {
+            const { error: nameError } = await supabaseAdmin
+                .from("users")
+                .update({ full_name: fullName.trim() })
+                .eq("id", authUser.id);
+            if (nameError) throw nameError;
+        }
+
+        // Update password via admin API
+        if (password) {
+            if (password.length < 6) {
+                res.status(400).json({ error: "Password must be at least 6 characters" });
+                return;
+            }
+            const { error: pwError } = await supabaseAdmin.auth.admin.updateUserById(
+                authUser.id,
+                { password }
+            );
+            if (pwError) throw pwError;
+        }
+
+        res.json({ message: "Profile updated successfully" });
+    } catch (error) {
+        console.error("Update profile error:", error);
+        res.status(500).json({ error: "Failed to update profile" });
+    }
+});
+
+/**
+ * POST /api/auth/forgot-password
+ * Send a password reset email
+ */
+router.post("/forgot-password", async (req: Request, res: Response) => {
+    const { email } = req.body;
+
+    if (!email) {
+        res.status(400).json({ error: "Email is required" });
+        return;
+    }
+
+    if (!isSupabaseConfigured()) {
+        // In demo mode, just pretend it worked
+        res.json({ message: "If an account with that email exists, a reset link has been sent." });
+        return;
+    }
+
+    try {
+        const redirectUrl = `${process.env.CLIENT_URL || "http://localhost:5173"}/reset-password`;
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+            redirectTo: redirectUrl,
+        });
+
+        if (error) {
+            console.error("Forgot password error:", error);
+        }
+
+        // Always respond with success to prevent email enumeration
+        res.json({ message: "If an account with that email exists, a reset link has been sent." });
+    } catch (error) {
+        console.error("Forgot password error:", error);
+        res.status(500).json({ error: "Failed to process request" });
+    }
+});
+
+/**
+ * POST /api/auth/reset-password
+ * Reset password using the token from the email link
+ */
+router.post("/reset-password", async (req: Request, res: Response) => {
+    const { password, accessToken } = req.body;
+
+    if (!password || password.length < 6) {
+        res.status(400).json({ error: "Password must be at least 6 characters" });
+        return;
+    }
+
+    if (!isSupabaseConfigured()) {
+        res.json({ message: "Password reset successfully (demo mode)" });
+        return;
+    }
+
+    try {
+        if (!accessToken) {
+            res.status(400).json({ error: "Reset token is required" });
+            return;
+        }
+
+        // Use the access token from the URL to update the password
+        const { error } = await supabaseAdmin.auth.admin.updateUserById(
+            // First get the user from the token
+            (await supabase.auth.getUser(accessToken)).data.user?.id || "",
+            { password }
+        );
+
+        if (error) {
+            res.status(400).json({ error: "Failed to reset password. The link may have expired." });
+            return;
+        }
+
+        res.json({ message: "Password reset successfully. You can now log in with your new password." });
+    } catch (error) {
+        console.error("Reset password error:", error);
+        res.status(500).json({ error: "Failed to reset password" });
     }
 });
 

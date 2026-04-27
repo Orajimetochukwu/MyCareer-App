@@ -3,9 +3,12 @@ export type ResumeStatus = "draft" | "submitted" | "changes_required" | "approve
 export interface Resume {
   resumeId: string;
   studentId: string;
+  title: string;
   status: ResumeStatus;
   assignedStaffId?: string;
   currentVersionId?: string;
+  studentName?: string;
+  staffName?: string;
   createdAt: string;
   updatedAt: string;
 }

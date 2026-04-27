@@ -15,10 +15,10 @@
     --popover: 0 0% 100%;
     --popover-foreground: 250 20% 15%;
 
-    --primary: 250 66% 60%;
+    --primary: 227 60% 38%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 280 45% 55%;
+    --secondary: 151 100% 21%;
     --secondary-foreground: 0 0% 100%;
 
     --muted: 250 20% 94%;
@@ -46,19 +46,19 @@
     --status-approved: 140 70% 90%;
     --status-approved-foreground: 140 60% 30%;
 
-    /* Gradient colors */
-    --gradient-start: 250 66% 65%;
-    --gradient-end: 280 50% 50%;
+    /* Gradient colors — AUN navy → AUN green */
+    --gradient-start: 227 60% 30%;
+    --gradient-end: 151 100% 21%;
 
-    /* Sidebar */
-    --sidebar-background: 250 30% 18%;
-    --sidebar-foreground: 250 10% 90%;
+    /* Sidebar — AUN dark navy */
+    --sidebar-background: 227 62% 14%;
+    --sidebar-foreground: 210 20% 92%;
     --sidebar-primary: 0 0% 100%;
-    --sidebar-primary-foreground: 250 30% 18%;
-    --sidebar-accent: 250 30% 25%;
+    --sidebar-primary-foreground: 227 62% 14%;
+    --sidebar-accent: 227 50% 22%;
     --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 250 20% 25%;
-    --sidebar-ring: 250 66% 60%;
+    --sidebar-border: 227 40% 22%;
+    --sidebar-ring: 227 60% 50%;
   }
 
   .dark {

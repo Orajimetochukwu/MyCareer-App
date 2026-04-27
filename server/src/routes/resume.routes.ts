@@ -41,7 +41,14 @@ router.get("/", requireAuth, async (req: Request, res: Response) => {
             return;
         }
 
-        let query = supabaseAdmin.from("resumes").select("*");
+        // Join with users table to get student and staff names
+        let query = supabaseAdmin
+            .from("resumes")
+            .select(`
+                *,
+                student:users!resumes_student_id_fkey(full_name),
+                staff:users!resumes_assigned_staff_id_fkey(full_name)
+            `);
         if (req.user!.role === "student") {
             query = query.eq("student_id", req.user!.id);
         } else if (req.user!.role === "staff") {
@@ -50,7 +57,11 @@ router.get("/", requireAuth, async (req: Request, res: Response) => {
 
         const { data, error } = await query.order("updated_at", { ascending: false });
         if (error) throw error;
-        res.json((data || []).map(mapResumeFromDb));
+        res.json((data || []).map((row: any) => ({
+            ...mapResumeFromDb(row),
+            studentName: row.student?.full_name,
+            staffName: row.staff?.full_name,
+        })));
     } catch (error) {
         console.error("GET /api/resumes error:", error);
         res.status(500).json({ error: "Failed to fetch resumes" });
@@ -114,10 +125,12 @@ router.get("/staff/:staffId", requireAuth, async (req: Request, res: Response) =
 router.post("/", requireAuth, async (req: Request, res: Response) => {
     try {
         const studentId = req.user!.id;
+        const title = req.body?.title || "Untitled Resume";
         if (!isSupabaseConfigured()) {
             const newResume = {
                 resumeId: `res-${Date.now()}-${Math.random().toString(36).substr(2, 3)}`,
                 studentId,
+                title,
                 status: "draft" as const,
                 createdAt: new Date().toISOString(),
                 updatedAt: new Date().toISOString(),
@@ -128,7 +141,7 @@ router.post("/", requireAuth, async (req: Request, res: Response) => {
         }
 
         const { data, error } = await supabaseAdmin
-            .from("resumes").insert({ student_id: studentId, status: "draft" }).select().single();
+            .from("resumes").insert({ student_id: studentId, title, status: "draft" }).select().single();
         if (error) throw error;
         res.status(201).json(mapResumeFromDb(data));
     } catch (error) {

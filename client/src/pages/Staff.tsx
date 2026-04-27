@@ -20,6 +20,7 @@ import {
   ChevronUp,
   Download,
   Send,
+  Info,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -117,8 +118,9 @@ export default function Staff() {
 
   const filteredResumes = resumes.filter((r) => {
     const matchesSearch =
-      r.resumeId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      r.studentId?.toLowerCase().includes(searchTerm.toLowerCase());
+      r.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      r.studentName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      r.resumeId.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === "all" || r.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -141,6 +143,17 @@ export default function Staff() {
       headerSubtitle="Review and manage assigned resumes"
     >
       <div className="space-y-6">
+        {/* Role Context Banner */}
+        <div className="flex items-start gap-3 p-4 rounded-lg bg-emerald-500/5 border border-emerald-500/20 text-sm">
+          <Info className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+          <div>
+            <span className="font-medium text-foreground">AUN Career Center — Staff Review Queue: </span>
+            <span className="text-muted-foreground">
+              Resumes are auto-assigned to you. Review each submission, add written feedback, then approve or request changes.
+            </span>
+          </div>
+        </div>
+
         {/* Actions Bar */}
         <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
           <div className="relative flex-1 max-w-sm">
@@ -224,9 +237,9 @@ export default function Staff() {
                         <FileText className="w-5 h-5 text-primary" />
                       </div>
                       <div>
-                        <p className="font-medium text-sm">{resume.resumeId}</p>
+                        <p className="font-medium text-sm">{resume.title || "Untitled Resume"}</p>
                         <p className="text-xs text-muted-foreground">
-                          Student: {resume.studentId} • Updated:{" "}
+                          Student: {resume.studentName || resume.studentId} • Updated:{" "}
                           {new Date(resume.updatedAt).toLocaleDateString()}
                         </p>
                       </div>
@@ -303,7 +316,7 @@ export default function Staff() {
                         </div>
                         <Button
                           size="sm"
-                          className="mt-2 gradient-primary"
+                          className="mt-2 text-white hover:opacity-90" style={{ background: "linear-gradient(135deg, #1B2A6B, #006B3C)" }}
                           onClick={() => handleSubmitFeedback(resume.resumeId)}
                           disabled={!feedbackText[resume.resumeId]?.trim()}
                         >

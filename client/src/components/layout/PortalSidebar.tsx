@@ -1,6 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
-  FileText,
   Home,
   GraduationCap,
   Users,
@@ -9,11 +8,14 @@ import {
   Menu,
   LogOut,
   BarChart3,
+  UserCog,
+  FileText,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
+import aunLogoIcon from "@/assets/images/aun-logo-og.png";
 
 interface QuickStat {
   label: string;
@@ -38,6 +40,7 @@ export function PortalSidebar({ portalType, quickStats }: PortalSidebarProps) {
       navItems: [
         { label: "Home", href: "/", icon: Home },
         { label: "My Resumes", href: "/student", icon: FileText },
+        { label: "Profile", href: "/profile", icon: UserCog },
       ],
     },
     staff: {
@@ -46,6 +49,7 @@ export function PortalSidebar({ portalType, quickStats }: PortalSidebarProps) {
       navItems: [
         { label: "Home", href: "/", icon: Home },
         { label: "Review Queue", href: "/staff", icon: FileText },
+        { label: "Profile", href: "/profile", icon: UserCog },
       ],
     },
     admin: {
@@ -54,6 +58,7 @@ export function PortalSidebar({ portalType, quickStats }: PortalSidebarProps) {
       navItems: [
         { label: "Home", href: "/", icon: Home },
         { label: "Dashboard", href: "/admin", icon: BarChart3 },
+        { label: "Profile", href: "/profile", icon: UserCog },
       ],
     },
   };
@@ -89,15 +94,15 @@ export function PortalSidebar({ portalType, quickStats }: PortalSidebarProps) {
         <div className="p-6 border-b border-sidebar-border">
           <div className="flex items-center justify-between">
             <Link to="/" className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center">
-                <FileText className="w-5 h-5 text-white" />
+              <div className="bg-white rounded-xl p-1.5 shrink-0 shadow-md">
+                <img src={aunLogoIcon} alt="AUN" className="w-8 h-8 object-contain" />
               </div>
               {!collapsed && (
                 <div>
-                  <h1 className="font-bold text-lg text-sidebar-primary">
+                  <h1 className="font-bold text-base text-sidebar-primary leading-tight">
                     {config.title}
                   </h1>
-                  <p className="text-xs text-sidebar-foreground/60">Resume Review</p>
+                  <p className="text-xs text-sidebar-foreground/55">AUN Career Services</p>
                 </div>
               )}
             </Link>
@@ -121,7 +126,7 @@ export function PortalSidebar({ portalType, quickStats }: PortalSidebarProps) {
         {user && !collapsed && (
           <div className="px-6 py-4 border-b border-sidebar-border">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full gradient-primary flex items-center justify-center text-white font-semibold text-sm">
+              <div className="w-9 h-9 rounded-full flex items-center justify-center text-white font-semibold text-sm shrink-0" style={{ background: "linear-gradient(135deg, #1B2A6B, #006B3C)" }}>
                 {user.fullName.charAt(0).toUpperCase()}
               </div>
               <div className="min-w-0">

@@ -76,8 +76,9 @@ export default function Admin() {
 
   const filteredResumes = resumes.filter((r) => {
     const matchesSearch =
-      r.resumeId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      r.studentId?.toLowerCase().includes(searchTerm.toLowerCase());
+      r.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      r.studentName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      r.resumeId.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === "all" || r.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -123,6 +124,22 @@ export default function Admin() {
         {/* Dashboard Tab */}
         {activeTab === "dashboard" && (
           <div className="space-y-6">
+
+            {/* Admin Banner */}
+            <div className="rounded-2xl p-6 flex items-center gap-5 relative overflow-hidden" style={{ background: "linear-gradient(135deg, #1B2A6B 0%, #006B3C 100%)" }}>
+              <div className="absolute -top-8 -right-8 w-40 h-40 rounded-full bg-white/5" />
+              <div className="absolute -bottom-6 -left-6 w-28 h-28 rounded-full bg-white/5" />
+              <div className="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center shrink-0 relative z-10">
+                <BarChart3 className="w-7 h-7 text-white" />
+              </div>
+              <div className="relative z-10">
+                <p className="text-white font-bold text-lg">AUN Career Center — Admin Panel</p>
+                <p className="text-white/75 text-sm mt-0.5">
+                  Monitor resume submissions, manage staff workload, and oversee the full review pipeline.
+                </p>
+              </div>
+            </div>
+
             <div className="flex justify-between items-center">
               <h2 className="text-lg font-semibold">Overview</h2>
               <Button variant="outline" size="sm" onClick={refreshData} disabled={isLoading}>
@@ -267,10 +284,10 @@ export default function Admin() {
                             <FileText className="w-5 h-5 text-primary" />
                           </div>
                           <div>
-                            <p className="font-medium text-sm">{resume.resumeId}</p>
+                            <p className="font-medium text-sm">{resume.title || "Untitled Resume"}</p>
                             <p className="text-xs text-muted-foreground">
-                              Student: {resume.studentId} • Staff:{" "}
-                              {resume.assignedStaffId || "Unassigned"} • Updated:{" "}
+                              Student: {resume.studentName || resume.studentId} • Staff:{" "}
+                              {resume.staffName || resume.assignedStaffId || "Unassigned"} • Updated:{" "}
                               {new Date(resume.updatedAt).toLocaleDateString()}
                             </p>
                           </div>

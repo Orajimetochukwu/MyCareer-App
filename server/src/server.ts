@@ -1,12 +1,14 @@
-import express from "express";
+import express, { Request, Response, NextFunction } from "express";
 import cors from "cors";
 import path from "path";
 import dotenv from "dotenv";
 
 dotenv.config();
 
+import { validateEnv } from "./lib/env";
 import { isSupabaseConfigured } from "./lib/supabase.client";
 import { seedDemoData } from "./lib/data-store";
+import { authRateLimiter, generalRateLimiter } from "./middleware/rate-limit.middleware";
 import authRoutes from "./routes/auth.routes";
 import notificationRoutes from "./routes/notification.routes";
 import resumeRoutes from "./routes/resume.routes";
@@ -14,16 +16,28 @@ import statsRoutes from "./routes/stats.routes";
 import annotationRoutes from "./routes/annotation.routes";
 import templateRoutes from "./routes/template.routes";
 
+// Validate environment variables at startup
+const envConfig = validateEnv();
+
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = envConfig.PORT;
 
 // Middleware
-app.use(cors());
+app.use(cors({
+  origin: process.env.CLIENT_URL || "http://localhost:5173",
+  credentials: true,
+}));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "../../client/dist")));
 
-// Seed demo data
-seedDemoData();
+// Rate limiting
+app.use("/api/auth", authRateLimiter);
+app.use("/api", generalRateLimiter);
+
+// Seed demo data (only outside production)
+if (process.env.NODE_ENV !== "production") {
+  seedDemoData();
+}
 
 // ============================================================
 // Route Mounts
@@ -39,6 +53,16 @@ app.use("/api/templates", templateRoutes);
 // Serve Modern React SPA
 app.get("*", (_req, res) => {
   res.sendFile(path.join(__dirname, "../../client/dist/index.html"));
+});
+
+// Global error handler — must be after all routes
+app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  console.error("Unhandled error:", err.message);
+  res.status(500).json({
+    error: process.env.NODE_ENV === "production"
+      ? "Internal server error"
+      : err.message,
+  });
 });
 
 // ============================================================
